@@ -23,12 +23,7 @@ if wezterm.target_triple:find('windows') then
   font = wezterm.font('mononoki Bold')
 end
 if is_macos then
-  font = wezterm.font_with_fallback {
-    { family = 'mononoki', weight = 'Bold' },
-    { family = 'Mononoki Nerd Font Mono', weight = 'Bold' },
-  }
   config.font_dirs = { wezterm.home_dir .. '/Library/Fonts' }
-  config.send_composed_key_when_left_alt_is_pressed = false
   config.window_decorations = 'RESIZE'
 end
 config.font = font
@@ -93,7 +88,7 @@ config.mouse_bindings = {
     action = wezterm.action_callback(function(window, pane)
       local has_selection = window:get_selection_text_for_pane(pane) ~= ''
       if has_selection then
-        window:perform_action(act.CopyTo(is_macos and 'Clipboard' or 'ClipboardAndPrimarySelection'), pane)
+        window:perform_action(act.CopyTo 'ClipboardAndPrimarySelection', pane)
         window:perform_action(act.ClearSelection, pane)
       else
         window:perform_action(act { PasteFrom = 'Clipboard' }, pane)
@@ -108,28 +103,37 @@ config.mouse_bindings = {
 -- Wayland/GNOME applies maximize asynchronously. Fullscreen before that
 -- uses the default small geometry (bottom-right). Wait until the window
 -- actually grows, then fullscreen. Timer is a fallback if resize is skipped.
-local startup_fullscreen = { pending = true, width = nil, height = nil }
+-- On macOS, maximize again after the resize or fallback timer.
+local startup_window = { pending = true, width = nil, height = nil }
 
-local function apply_startup_fullscreen(window)
-  if not startup_fullscreen.pending then
+local function apply_startup_window_state(window)
+  if is_macos then
+    window:maximize()
+  else
+    window:toggle_fullscreen()
+  end
+end
+
+local function handle_startup_resize(window)
+  if not startup_window.pending then
     return
   end
   local dims = window:get_dimensions()
   if dims.is_full_screen then
-    startup_fullscreen.pending = false
+    startup_window.pending = false
     return
   end
-  if not startup_fullscreen.width then
-    startup_fullscreen.width = dims.pixel_width
-    startup_fullscreen.height = dims.pixel_height
+  if not startup_window.width then
+    startup_window.width = dims.pixel_width
+    startup_window.height = dims.pixel_height
     return
   end
   if
-    dims.pixel_width > startup_fullscreen.width + 50
-    or dims.pixel_height > startup_fullscreen.height + 50
+    dims.pixel_width > startup_window.width + 50
+    or dims.pixel_height > startup_window.height + 50
   then
-    startup_fullscreen.pending = false
-    window:toggle_fullscreen()
+    startup_window.pending = false
+    apply_startup_window_state(window)
   end
 end
 
@@ -137,21 +141,17 @@ wezterm.on('gui-startup', function(cmd)
   local tab, pane, window = mux.spawn_window(cmd or {})
   local gui_window = window:gui_window()
   gui_window:maximize()
-  if is_macos then
-    startup_fullscreen.pending = false
-    return
-  end
   wezterm.time.call_after(0.5, function()
-    if startup_fullscreen.pending then
-      startup_fullscreen.pending = false
+    if startup_window.pending then
+      startup_window.pending = false
       gui_window:maximize()
-      gui_window:toggle_fullscreen()
+      apply_startup_window_state(gui_window)
     end
   end)
 end)
 
 wezterm.on('window-resized', function(window, pane)
-  apply_startup_fullscreen(window)
+  handle_startup_resize(window)
 end)
 
 config.window_padding = { left = 0, right = 0, top = 2, bottom = 0 }
