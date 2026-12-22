@@ -41,10 +41,6 @@ xcode-select --install
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 eval "$(/opt/homebrew/bin/brew shellenv)"
 
-# Git Setup
-git config --global user.name 'Mohit'
-git config --global user.email mrane2010@gmail.com
-
 # Dotfiles
 git clone https://github.com/MohitRane8/dotfiles.git "$HOME/dotfiles"
 cd "$HOME/dotfiles"
@@ -52,6 +48,14 @@ git submodule update --init --recursive -- zsh tmux
 
 # Install CLI apps
 brew bundle install --file=macos/Brewfile --no-upgrade
+
+# Git Setup
+git config --global user.name 'Mohit'
+git config --global user.email mrane2010@gmail.com
+
+# Sign in as MohitRane8 in your browser before continuing.
+gh auth login --hostname github.com --git-protocol https --web
+gh auth setup-git --hostname github.com
 
 # Stow
 # From `~/dotfiles`, preview the links. Back up any local config files Stow reports as conflicts before continuing.

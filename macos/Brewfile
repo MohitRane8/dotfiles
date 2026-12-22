@@ -1,6 +1,7 @@
 # Intentional Homebrew packages on Apple Silicon macOS.
 # Keep this list reviewed; dependencies are resolved by Homebrew.
 brew "git"
+brew "gh"
 brew "stow"
 brew "lf"
 brew "tmux"
