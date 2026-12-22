@@ -1,0 +1,18 @@
+# Intentional Homebrew packages on Apple Silicon macOS.
+# Keep this list reviewed; dependencies are resolved by Homebrew.
+brew "git"
+brew "stow"
+brew "lf"
+brew "tmux"
+brew "fzf"
+brew "eza"
+brew "zoxide"
+brew "atuin"
+brew "bat"
+brew "ripgrep"
+brew "hexyl"
+brew "coreutils"
+brew "sevenzip"
+brew "unar"
+
+cask "font-mononoki-nerd-font"

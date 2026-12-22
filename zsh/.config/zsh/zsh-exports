@@ -5,6 +5,10 @@ export LS_COLORS="ow=1;34"      # disable green highlights on directories on ls 
 
 # Editor
 export EDITOR="nvim"
+if [[ "$OSTYPE" == darwin* ]] && ! command -v nvim >/dev/null 2>&1; then
+    export EDITOR="vim"
+    unset MANPAGER
+fi
 
 # XDG Paths
 export XDG_CONFIG_HOME=$HOME/.config

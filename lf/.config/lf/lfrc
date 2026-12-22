@@ -32,6 +32,16 @@ cmd archive_extract ${{
     tput bold
     set -f
 
+    # macOS ships BSD du; use Homebrew coreutils for byte counts.
+    du_bytes=du
+    format_bytes=numfmt
+    sevenzip=7z
+    if [ "$(uname -s)" = Darwin ]; then
+        du_bytes=gdu
+        format_bytes=gnumfmt
+        sevenzip=7zz
+    fi
+
     # Determine files to extract
     if [ -z "$fs" ]; then
         # No files selected, extract the file under the cursor
@@ -49,13 +59,13 @@ cmd archive_extract ${{
     i=1
     for file in $files; do
         size=$(du -h "$file" | cut -f1)                             # Get human-readable file size
-        total_size=$((total_size + $(du -b "$file" | cut -f1)))     # Get total size in bytes
+        total_size=$((total_size + $($du_bytes -b "$file" | cut -f1)))     # Get total size in bytes
         printf "%-5s | %-10s | %-40s\n" "$i" "$size" "$file"
         i=$((i + 1))
     done
 
     # Print total size in human-readable format
-    total_size_hr=$(numfmt --to=iec-i --suffix=B $total_size)
+    total_size_hr=$($format_bytes --to=iec-i --suffix=B $total_size)
     printf "\nTotal Size: %s\n\n" "$total_size_hr"
 
     echo "Extract all files? [y/N] "
@@ -65,7 +75,7 @@ cmd archive_extract ${{
         for file in $files; do
             case $file in
                 *.zip)       unzip "$file"       ;;
-                *.7z)        7z x "$file"        ;;
+                *.7z)        $sevenzip x "$file"        ;;
                 *.tar)       tar xf "$file"      ;;
                 *.tar.gz)    tar xzf "$file"     ;;
                 *.tgz)       tar xzf "$file"     ;;
@@ -74,7 +84,7 @@ cmd archive_extract ${{
                 *.tar.xz)    tar xf "$file"      ;;
                 *.gz)        gunzip "$file"      ;;
                 *.bz2)       bunzip2 "$file"     ;;
-                *.rar)       unrar e "$file"     ;;
+                *.rar)       if [ "$(uname -s)" = Darwin ]; then unar -D "$file"; else unrar e "$file"; fi ;;
                 *)           printf "Unsupported format: %s\n" "$file" ;;
             esac
         done
@@ -88,6 +98,15 @@ cmd archive_extract ${{
 cmd archive_create ${{
     tput bold
     set -f
+
+    du_bytes=du
+    format_bytes=numfmt
+    sevenzip=7z
+    if [ "$(uname -s)" = Darwin ]; then
+        du_bytes=gdu
+        format_bytes=gnumfmt
+        sevenzip=7zz
+    fi
 
     # Determine files to archive
     if [ -z "$fs" ]; then
@@ -106,13 +125,13 @@ cmd archive_create ${{
     i=1
     for file in $files; do
         size=$(du -h "$file" | cut -f1)                             # Get human-readable file size
-        total_size=$((total_size + $(du -b "$file" | cut -f1)))     # Get total size in bytes
+        total_size=$((total_size + $($du_bytes -b "$file" | cut -f1)))     # Get total size in bytes
         printf "%-5s | %-10s | %-40s\n" "$i" "$size" "$file"
         i=$((i + 1))
     done
 
     # Print total size in human-readable format
-    total_size_hr=$(numfmt --to=iec-i --suffix=B $total_size)
+    total_size_hr=$($format_bytes --to=iec-i --suffix=B $total_size)
     printf "\nTotal Size: %s\n\n" "$total_size_hr"
 
     # Show supported formats
@@ -171,7 +190,7 @@ cmd archive_create ${{
     # Create archive
     case "$format" in
         7z)
-            7z a "$archive_file" $files ;;
+            $sevenzip a "$archive_file" $files ;;
         zip)
             zip -r "$archive_file" $files ;;
         tar)
@@ -196,6 +215,12 @@ cmd archive_create ${{
 
 # Trash all selected files/directories
 cmd trasher ${{
+     if [ "$(uname -s)" = Darwin ]; then
+        printf '%s\n' "$fx" | while IFS= read -r file; do
+            [ -n "$file" ] && /usr/bin/trash "$file"
+        done
+        exit
+     fi
      files=$(printf "$fx" | tr '\n' ';')
      while [ "$files" ]; do
         file=${files%%;*}
@@ -220,6 +245,8 @@ cmd open_in_windows ${{
         # Open the file/directory in Windows
         if [ -n "$WSL_DISTRO_NAME" ]; then
             wslview "$file"
+        elif [ "$(uname -s)" = Darwin ]; then
+            open "$file"
         fi
 
         if [ "$files" = "$file" ]; then

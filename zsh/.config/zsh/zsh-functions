@@ -8,13 +8,17 @@ function zsh_add_file() {
 ### lf file manager ###
 # Use lf to switch directories and bind it to ctrl-o
 function lfcd() {
-    tmp="$(mktemp -uq)"
-    trap 'rm -f $tmp >/dev/null 2>&1 && trap - HUP INT QUIT TERM PWR EXIT' HUP INT QUIT TERM PWR EXIT
-    lf -last-dir-path="$tmp" "$@"
-    if [ -f "$tmp" ]; then
-        dir="$(cat "$tmp")"
-        [ -d "$dir" ] && [ "$dir" != "$(pwd)" ] && cd "$dir"
-    fi
+    local tmp dir
+    tmp="$(mktemp)" || return
+    {
+        lf -last-dir-path="$tmp" "$@"
+        if [[ -s "$tmp" ]]; then
+            dir="$(cat "$tmp")"
+            [[ -d "$dir" && "$dir" != "$PWD" ]] && cd "$dir"
+        fi
+    } always {
+        rm -f -- "$tmp"
+    }
 }
 bindkey -s '^o' '^ulfcd\n'
 

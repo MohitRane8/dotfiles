@@ -1,6 +1,7 @@
 local wezterm = require 'wezterm'
 local mux = wezterm.mux
 local act = wezterm.action
+local is_macos = wezterm.target_triple:find('darwin') ~= nil
 
 -- Use config_builder in newer wezterm versions for clearer error messages
 local config = {}
@@ -20,6 +21,15 @@ local font = wezterm.font_with_fallback {
 }
 if wezterm.target_triple:find('windows') then
   font = wezterm.font('mononoki Bold')
+end
+if is_macos then
+  font = wezterm.font_with_fallback {
+    { family = 'mononoki', weight = 'Bold' },
+    { family = 'Mononoki Nerd Font Mono', weight = 'Bold' },
+  }
+  config.font_dirs = { wezterm.home_dir .. '/Library/Fonts' }
+  config.send_composed_key_when_left_alt_is_pressed = false
+  config.window_decorations = 'RESIZE'
 end
 config.font = font
 config.font_size = 14
@@ -83,7 +93,7 @@ config.mouse_bindings = {
     action = wezterm.action_callback(function(window, pane)
       local has_selection = window:get_selection_text_for_pane(pane) ~= ''
       if has_selection then
-        window:perform_action(act.CopyTo 'ClipboardAndPrimarySelection', pane)
+        window:perform_action(act.CopyTo(is_macos and 'Clipboard' or 'ClipboardAndPrimarySelection'), pane)
         window:perform_action(act.ClearSelection, pane)
       else
         window:perform_action(act { PasteFrom = 'Clipboard' }, pane)
@@ -127,6 +137,10 @@ wezterm.on('gui-startup', function(cmd)
   local tab, pane, window = mux.spawn_window(cmd or {})
   local gui_window = window:gui_window()
   gui_window:maximize()
+  if is_macos then
+    startup_fullscreen.pending = false
+    return
+  end
   wezterm.time.call_after(0.5, function()
     if startup_fullscreen.pending then
       startup_fullscreen.pending = false
@@ -141,6 +155,9 @@ wezterm.on('window-resized', function(window, pane)
 end)
 
 config.window_padding = { left = 0, right = 0, top = 2, bottom = 0 }
+if is_macos then
+  config.window_padding = { left = 0, right = 0, top = '1cell', bottom = '1cell' }
+end
 config.hide_tab_bar_if_only_one_tab = true
 config.enable_scroll_bar = false
 config.tab_bar_at_bottom = true

@@ -1,10 +1,11 @@
 # dotfiles
 
-Personal configuration files for WSL and Ubuntu, managed with **Nix Home Manager** (packages) and **GNU Stow** (config symlinks).
+Personal configuration files for WSL, Ubuntu and macOS, managed with **GNU Stow** (config symlinks), **Nix Home Manager** on Linux and **Homebrew** on macOS.
 
 ## Quick Start
 
 - [ENVIRONMENT-SETUP.md](ENVIRONMENT-SETUP.md) — workstation installation and usage.
+- [MACOS-SETUP.md](MACOS-SETUP.md) — Apple Silicon macOS setup and change inventory.
 - [PROJECT-WORKFLOW.md](PROJECT-WORKFLOW.md) — compact AI-assisted project workflow.
 - [AGENTS.md](AGENTS.md) — reusable agent-instruction boilerplate.
 
@@ -17,11 +18,13 @@ The core philosophy of this setup is to achieve a stable, maintainable, and dete
 - **Nix Home Manager** installs and manages all CLI tools (`flake.nix` + `home.nix`)
 - **GNU Stow** symlinks config directories into `$HOME` (e.g., `stow zsh tmux nvim`)
 - Same dotfiles repo works identically on WSL and native Ubuntu
+- macOS uses the native Zsh and Homebrew with a separate `macos/Brewfile`; it shares compatible Stow configs.
 
 ## Repository Layout
 
 ```
 dotfiles/
+├── macos/          # Homebrew package manifest for macOS
 ├── home-manager/   # Nix flake & package list (stow target)
 ├── zsh/            # Zsh config (.zshenv, zshrc, aliases, plugins)
 ├── nvim/           # Neovim config (git submodule)

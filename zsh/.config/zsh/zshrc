@@ -10,7 +10,7 @@ setopt interactive_comments
 setopt histignoredups
 # setopt AUTO_CD            # If command is a directory, cd into it
 
-stty stop undef		# Disable ctrl-s to freeze terminal.
+[[ -t 0 ]] && stty stop undef		# Disable ctrl-s to freeze terminal.
 zle_highlight=('paste:none')
 
 # beeping is annoying
