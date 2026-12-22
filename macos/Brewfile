@@ -15,5 +15,3 @@ brew "hexyl"
 brew "coreutils"
 brew "sevenzip"
 brew "unar"
-
-cask "font-mononoki-nerd-font"
