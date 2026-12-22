@@ -59,9 +59,9 @@ gh auth setup-git --hostname github.com
 
 # Stow
 # From `~/dotfiles`, preview the links. Back up any local config files Stow reports as conflicts before continuing.
-stow --simulate --verbose --no-folding --target="$HOME" zsh zsh-macos tmux lf wezterm
+stow --simulate --verbose --no-folding --target="$HOME" zsh zsh-macos tmux lf wezterm vorssaint
 # Once the preview succeeds, create the links.
-stow --verbose --no-folding --target="$HOME" zsh zsh-macos tmux lf wezterm
+stow --verbose --no-folding --target="$HOME" zsh zsh-macos tmux lf wezterm vorssaint
 
 # Karabiner
 # Back up any existing ~/.config/karabiner directory first.
