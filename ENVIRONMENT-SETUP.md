@@ -932,6 +932,10 @@ WSL2 auto-generates `/etc/resolv.conf` pointing to its internal DNS relay (`10.2
    nix shell nixpkgs\#stow -c stow home-manager zsh tmux lf nvim htop
    ```
 
+   WSL and Ubuntu use the shared `zsh` package. You can keep a local
+   `~/.config/zsh/.zprofile`. If that path is a broken Stow link from an
+   earlier checkout, run `stow --restow zsh` from `~/dotfiles` to clear it.
+
    On **Ubuntu OS**, also stow `wezterm`. Install the mouse cursor separately
    as described in [Mouse Cursor](#mouse-cursor); its files must be copied
    rather than stowed so Flatpak applications can read them:
