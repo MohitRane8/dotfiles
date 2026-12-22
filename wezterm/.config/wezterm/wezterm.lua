@@ -156,7 +156,7 @@ end)
 
 config.window_padding = { left = 0, right = 0, top = 2, bottom = 0 }
 if is_macos then
-  config.window_padding = { left = 0, right = 0, top = '1cell', bottom = '1cell' }
+  config.window_padding = { left = 0, right = 0, top = 8, bottom = '1cell' }
 end
 config.hide_tab_bar_if_only_one_tab = true
 config.enable_scroll_bar = false
