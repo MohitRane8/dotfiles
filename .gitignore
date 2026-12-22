@@ -1,2 +1,3 @@
 *.vim
 *.code-workspace
+/karabiner/.config/karabiner/automatic_backups/

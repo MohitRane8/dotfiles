@@ -62,6 +62,13 @@ gh auth setup-git --hostname github.com
 stow --simulate --verbose --no-folding --target="$HOME" zsh zsh-macos tmux lf wezterm
 # Once the preview succeeds, create the links.
 stow --verbose --no-folding --target="$HOME" zsh zsh-macos tmux lf wezterm
+
+# Karabiner
+# Back up any existing ~/.config/karabiner directory first.
+# Stow Karabiner separately so it links the whole directory.
+stow --target="$HOME" karabiner
+launchctl kickstart -k "gui/$(id -u)/org.pqrs.service.agent.Karabiner-Console-User-Server-v3"
+
 # Open a new terminal. The zsh-macos package puts Homebrew on PATH for login shells.
 brew bundle check --file="$HOME/dotfiles/macos/Brewfile"
 ```
