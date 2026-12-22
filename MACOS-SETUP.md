@@ -72,3 +72,9 @@ launchctl kickstart -k "gui/$(id -u)/org.pqrs.service.agent.Karabiner-Console-Us
 # Open a new terminal. The zsh-macos package puts Homebrew on PATH for login shells.
 brew bundle check --file="$HOME/dotfiles/macos/Brewfile"
 ```
+
+## 3. Updating Vorssaint Settings
+
+After changing settings in Vorssaint, select **Settings → Advanced → Backup → Save to settings file…** before quitting or relaunching the app. This saves a fresh snapshot to `~/.config/vorssaint/settings.plist`, which Stow links to [`vorssaint/.config/vorssaint/settings.plist`](vorssaint/.config/vorssaint/settings.plist) in this repo. At launch, Vorssaint reapplies the values saved in that file.
+
+Review the plist diff before committing and pushing. The snapshot can include personal text snippets. [Vorssaint’s dotfiles guide](https://github.com/vorssaint/vorssaint-utils/blob/main/docs/TROUBLESHOOTING.md#keeping-settings-in-your-dotfiles)
