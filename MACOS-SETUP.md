@@ -28,6 +28,15 @@ Remove these apps if they came installed on the Mac.
 - Orca
 - 1Password
 
+### 1.3 Install Mononoki for WezTerm
+
+1. Download and unzip the [Mononoki 1.6 release archive](https://github.com/madmalik/mononoki/releases/download/1.6/mononoki.zip).
+2. In Finder, press **Command-Shift-G** and open `~/Library/Fonts`. Copy the four `.ttf` files from the archive into that folder. You can skip this step if all four are already there.
+
+The [WezTerm config](wezterm/.config/wezterm/wezterm.lua) uses the original `mononoki` family in **Bold** for terminal text and WezTerm’s bundled Nerd Font Symbols for icons.
+
+After stowing the config in Terminal Setup, run `/Applications/WezTerm.app/Contents/MacOS/wezterm ls-fonts`. The **Primary font** section should list `mononoki-Bold.ttf` from `~/Library/Fonts`.
+
 ## 2. Terminal Setup
 
 ```sh
