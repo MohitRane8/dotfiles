@@ -40,6 +40,7 @@ Remove these apps if they came installed on the Mac.
 - Grok Build
 - Orca
 - 1Password
+- KDE Connect
 
 ### 1.3 Install Mononoki for WezTerm
 
