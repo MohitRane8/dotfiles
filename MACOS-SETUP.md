@@ -64,7 +64,7 @@ xcode-select --install
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 eval "$(/opt/homebrew/bin/brew shellenv)"
 
-# Dotfiles
+# Bootstrap the public dotfiles repo before GitHub CLI is installed.
 git clone https://github.com/MohitRane8/dotfiles.git "$HOME/dotfiles"
 cd "$HOME/dotfiles"
 git submodule update --init --recursive -- zsh tmux
@@ -75,11 +75,15 @@ brew bundle install --upgrade --file=macos/Brewfile
 
 # Git Setup
 git config --global user.name 'Mohit'
-git config --global user.email mrane2010@gmail.com
+git config --global user.email 'YOUR_EMAIL'
 
-# Sign in as MohitRane8 in your browser before continuing.
-gh auth login --hostname github.com --git-protocol https --web
-gh auth setup-git --hostname github.com
+# Sign in as MohitRane8 and follow the prompts to set up an SSH key.
+gh auth login --hostname github.com --git-protocol ssh --web
+
+# Confirm GitHub greets you as MohitRane8. This test exits with status 1 on success.
+ssh -T git@github.com
+# After verifying the greeting, switch the dotfiles remote.
+git -C "$HOME/dotfiles" remote set-url origin git@github.com:MohitRane8/dotfiles.git
 
 # Stow
 # Preview the links. Back up any local config files Stow reports as conflicts before continuing.
@@ -96,6 +100,8 @@ launchctl kickstart -k "gui/$(id -u)/org.pqrs.service.agent.Karabiner-Console-Us
 # Open a new terminal. The zsh-macos package puts Homebrew on PATH for login shells.
 brew bundle check --file="$HOME/dotfiles/macos/Brewfile"
 ```
+
+If SSH prompts you to trust the host on the first connection, compare the fingerprint with [GitHub's published SSH fingerprints](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints) before accepting.
 
 ## 3. Homebrew Upgrades and Rollback
 
